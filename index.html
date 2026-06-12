@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Cadastro Postos — Contato Gerentes</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f5f3;
+    color: #1a1a1a;
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  header {
+    background: #1a1a1a;
+    color: #fff;
+    padding: 28px 24px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  header h1 {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #aaa;
+    margin-bottom: 14px;
+  }
+
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-wrap svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #888;
+    pointer-events: none;
+  }
+
+  #search {
+    width: 100%;
+    padding: 12px 16px 12px 44px;
+    font-size: 16px;
+    border-radius: 10px;
+    border: none;
+    background: #2e2e2e;
+    color: #fff;
+    outline: none;
+  }
+
+  #search::placeholder { color: #666; }
+  #search:focus { background: #383838; }
+
+  #count {
+    font-size: 12px;
+    color: #888;
+    padding: 14px 24px 4px;
+    letter-spacing: 0.04em;
+  }
+
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+    padding: 12px 20px 0;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px 18px;
+    border: 1px solid #e8e8e6;
+  }
+
+  .card-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #111;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-name::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f0a500;
+    flex-shrink: 0;
+  }
+
+  .contacts {
+    display: flex;
+    gap: 10px;
+    flex-direction: column;
+  }
+
+  .contact-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #f9f9f8;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .contact-info { flex: 1; min-width: 0; }
+
+  .contact-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #999;
+    margin-bottom: 2px;
+  }
+
+  .contact-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #222;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .wa-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #25D366;
+    color: #fff;
+    text-decoration: none;
+    border-radius: 20px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+
+  .wa-btn:hover { background: #1ebe5b; }
+
+  .wa-btn svg { width: 14px; height: 14px; fill: #fff; flex-shrink: 0; }
+
+  .no-phone {
+    font-size: 12px;
+    color: #bbb;
+    font-style: italic;
+  }
+
+  .no-results {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 60px 20px;
+    color: #999;
+    font-size: 15px;
+  }
+
+  .no-results strong { color: #555; }
+
+  @media (max-width: 480px) {
+    #grid { grid-template-columns: 1fr; padding: 12px 14px 0; }
+    header { padding: 20px 16px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Cadastro Postos · Maio 2026</h1>
+  <div class="search-wrap">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" id="search" placeholder="Pesquisar posto ou gerente..." autocomplete="off" autofocus />
+  </div>
+</header>
+
+<p id="count"></p>
+<div id="grid"></div>
+
+<script>
+const postos = [
+  { nome: "56", gp: "Welliton", gpTel: "11961864934", gg: "Valdir", ggTel: "13991349933" },
+  { nome: "67", gp: "Kelly", gpTel: "11996059191", gg: "Ildemar", ggTel: "11947294451" },
+  { nome: "125 Norte", gp: "Adnaldo", gpTel: "19971310641", gg: "César", ggTel: "19981282442" },
+  { nome: "125 Sul", gp: "Adnaldo", gpTel: "19971310641", gg: "Jonathan", ggTel: "19974085267" },
+  { nome: "Alemão", gp: "Margarida", gpTel: "12992460359", gg: "Michele", ggTel: "12981637757" },
+  { nome: "Antares", gp: "Luciel", gpTel: "34999518455", gg: "Felipe", ggTel: "11964859510" },
+  { nome: "Baleia", gp: "Camila", gpTel: "48991507327", gg: "Nelson", ggTel: "48991597883" },
+  { nome: "Band 81", gp: "Elisabeth", gpTel: "19989891245", gg: "Pierre", ggTel: "11979754769" },
+  { nome: "Barreirense", gp: "Filipe", gpTel: "19998569280", gg: "Ricardo", ggTel: "19971011641" },
+  { nome: "G&G", gp: "Élcio", gpTel: "11944677324", gg: "Rone", ggTel: "11947748834" },
+  { nome: "Bela Vista", gp: "Anderson", gpTel: "35999082570", gg: "Douglas", ggTel: "35999928660" },
+  { nome: "Buenos Aires", gp: "Fernando", gpTel: "13997243513", gg: "Keith", ggTel: "13997434409" },
+  { nome: "Castelo", gp: "Vando", gpTel: "19974135832", gg: "Carlos", ggTel: "19981434799" },
+  { nome: "Cinco Estrelas", gp: "Osvaldo", gpTel: "31993786480", gg: "Roberto", ggTel: "31995632398" },
+  { nome: "Clube dos 500", gp: "Larissa", gpTel: "12974044491", gg: "João Bosco", ggTel: "12981369970" },
+  { nome: "Coral", gp: "César", gpTel: "19991664746", gg: "André", ggTel: "19992712125" },
+  { nome: "Embaixador", gp: "Ricardo", gpTel: "24998842277", gg: "Karine", ggTel: "24992149485" },
+  { nome: "Kafé", gp: "Reginaldo", gpTel: "14996434642", gg: "Cássia", ggTel: "14996443414" },
+  { nome: "Estiva", gp: "Anderson", gpTel: "35999082570", gg: "Daceilton", ggTel: "35997661507" },
+  { nome: "Estrela", gp: "Wesley", gpTel: "12991759775", gg: "Mordana", ggTel: "12974079300" },
+  { nome: "GPN", gp: "Kleber", gpTel: "47996301764", gg: "Rogério", ggTel: "47996080936" },
+  { nome: "GPS", gp: "Fabiana", gpTel: "47999951456", gg: "Luciane", ggTel: "47999170691" },
+  { nome: "Holambra", gp: null, gpTel: null, gg: "Raimundo", ggTel: "14991485754" },
+  { nome: "Holandês", gp: "Jonata", gpTel: "14996495699", gg: "Raimundo", ggTel: "14991485754" },
+  { nome: "Itatiaia", gp: "Eduardo", gpTel: "24992285113", gg: "Aniele", ggTel: "24993166521" },
+  { nome: "Japonês", gp: "Matheus", gpTel: "11975298353", gg: "Henrique", ggTel: "24999624820" },
+  { nome: "Juiz de Fora", gp: "Marcelo", gpTel: "32999690338", gg: "Ronaldo", ggTel: "35991805060" },
+  { nome: "Mairiporã", gp: "Aryel", gpTel: "11960940043", gg: "Roberto", ggTel: "11968624587" },
+  { nome: "Marfim", gp: "Osvaldo", gpTel: "31993786480", gg: "Roberto", ggTel: "31995632398" },
+  { nome: "Maristela", gp: "Cristian", gpTel: "11972463455", gg: "Fernando", ggTel: "14997843798" },
+  { nome: "Market CP", gp: "Alex", gpTel: "12981089266", gg: "Gustavo", ggTel: "12991659488" },
+  { nome: "Market Dutra", gp: "Matheus", gpTel: "11932583251", gg: "Cintia", ggTel: "11973571356" },
+  { nome: "Mirante", gp: "Jorge", gpTel: "11947053305", gg: "Kaio", ggTel: "11947101917" },
+  { nome: "Oásis Campos", gp: null, gpTel: null, gg: "Luis", ggTel: "22998769518" },
+  { nome: "Oásis Casimiro", gp: null, gpTel: null, gg: "Luis", ggTel: "22998769518" },
+  { nome: "Oásis Via Lagos", gp: "Jean", gpTel: "21995442198", gg: "Elisabeth", ggTel: "21991974589" },
+  { nome: "Oliveira", gp: "Paulo", gpTel: "37999098279", gg: "Paulo", ggTel: "37999868098" },
+  { nome: "Ourinhos", gp: null, gpTel: null, gg: "Frederico", ggTel: "14996648550" },
+  { nome: "Ouro Verde", gp: "Washinton", gpTel: "13991404563", gg: "Anderson", ggTel: "13991992376" },
+  { nome: "Paloma", gp: "Cláudio", gpTel: "14997113375", gg: "Cássia", ggTel: "14996443414" },
+  { nome: "Penedo", gp: "Alex", gpTel: "11915131763", gg: "Micael", ggTel: "24993042401" },
+  { nome: "Perdões", gp: "Paulo", gpTel: "37999098279", gg: "Júnior", ggTel: "35999012587" },
+  { nome: "Petropen", gp: "Alexandre", gpTel: "13991596974", gg: "Fabrício", ggTel: "13991788037" },
+  { nome: "Pinda", gp: "Marcos", gpTel: "12974051585", gg: "João Eduardo", ggTel: "12974086282" },
+  { nome: "Rancho Mairiporã", gp: "Marcelo", gpTel: "11988449709", gg: "Ronilde", ggTel: "11953402205" },
+  { nome: "Resende", gp: "Valmir", gpTel: "24998591992", gg: "Larissa", ggTel: "12996206914" },
+  { nome: "Rota 80", gp: "Felipe", gpTel: "5193440660", gg: "Denise", ggTel: "51996334132" },
+  { nome: "Rubi", gp: "Rogério", gpTel: "16997776717", gg: "Bruno", ggTel: "16997429080" },
+  { nome: "São Carlos", gp: "Cléber", gpTel: "14998305839", gg: "Natael", ggTel: "16996059991" },
+  { nome: "Sem Limites", gp: "Alcides", gpTel: "14996282418", gg: "João", ggTel: "14998726829" },
+  { nome: "Sílvio's", gp: "Marcelo", gpTel: "32999690338", gg: "Vanessa", ggTel: "32991139882" },
+  { nome: "Taquari", gp: "Elton", gpTel: "14996989572", gg: "Cláudio", ggTel: "14998745196" },
+  { nome: "Topázio", gp: "Wellinton", gpTel: "19998040343", gg: "Marcos", ggTel: "19974124998" },
+  { nome: "Torres", gp: "José Paulo", gpTel: "51991666780", gg: "Fernando", ggTel: "16997135690" },
+  { nome: "Três Garças", gp: "Mateus", gpTel: "12997932108", gg: "Roberto", ggTel: "12991649262" },
+  { nome: "Trevo", gp: "Daniel", gpTel: "16981123929", gg: "André", ggTel: "16981125043" },
+  { nome: "Turmalina", gp: "Matheus", gpTel: "19989703080", gg: "Rudvander", ggTel: "11982267887" },
+];
+
+const waIcon = `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M11.999 2C6.477 2 2 6.477 2 12c0 1.88.516 3.637 1.411 5.144L2 22l5.003-1.387A9.942 9.942 0 0012 22c5.523 0 10-4.477 10-10S17.522 2 11.999 2zm0 18.18a8.158 8.158 0 01-4.355-1.252l-.312-.186-3.24.898.895-3.172-.204-.326A8.163 8.163 0 013.82 12c0-4.513 3.668-8.18 8.18-8.18 4.511 0 8.18 3.667 8.18 8.18 0 4.512-3.669 8.18-8.181 8.18z"/></svg>`;
+
+function waBtn(tel, nome) {
+  if (!tel) return `<span class="no-phone">Sem contato</span>`;
+  const msg = encodeURIComponent(`Olá, ${nome}!`);
+  return `<a class="wa-btn" href="https://wa.me/55${tel}?text=${msg}" target="_blank">${waIcon} WhatsApp</a>`;
+}
+
+function contactRow(label, nome, tel) {
+  return `<div class="contact-row">
+    <div class="contact-info">
+      <div class="contact-label">${label}</div>
+      <div class="contact-name">${nome || '—'}</div>
+    </div>
+    ${nome ? waBtn(tel, nome) : '<span class="no-phone">Sem contato</span>'}
+  </div>`;
+}
+
+function renderCard(p) {
+  return `<div class="card">
+    <div class="card-name">${p.nome}</div>
+    <div class="contacts">
+      ${contactRow('Gerente do Posto', p.gp, p.gpTel)}
+      ${contactRow('Gerente Geral', p.gg, p.ggTel)}
+    </div>
+  </div>`;
+}
+
+function render(q) {
+  const term = q.toLowerCase().trim();
+  const list = postos.filter(p =>
+    p.nome.toLowerCase().includes(term) ||
+    (p.gp && p.gp.toLowerCase().includes(term)) ||
+    (p.gg && p.gg.toLowerCase().includes(term))
+  );
+  document.getElementById('count').textContent =
+    list.length === postos.length
+      ? `${postos.length} postos`
+      : `${list.length} de ${postos.length} postos`;
+  document.getElementById('grid').innerHTML = list.length
+    ? list.map(renderCard).join('')
+    : `<div class="no-results">Nenhum resultado para "<strong>${q}</strong>"</div>`;
+}
+
+document.getElementById('search').addEventListener('input', e => render(e.target.value));
+render('');
+</script>
+</body>
+</html>
